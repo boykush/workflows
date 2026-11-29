@@ -50,7 +50,7 @@ jobs:
 
 - その repo に [Claude GitHub App](https://github.com/apps/claude) を install する
 - [infrastructure-as-code](https://github.com/boykush/infrastructure-as-code) の `terraform/variables.tf` で、`claude_code_repositories` に repo を足す
-- その repo の `catalog-info.yaml` に、repo と同じ名前の Component を置き、依存を書き、当てはまる tag（boykush/adr の README の「タグ」）を付ける。書き方は [github-management](https://github.com/boykush/github-management) の AGENTS.md にある
+- その repo の `catalog-info.yaml` に、repo と同じ名前の Component を置き、依存を書き、当てはまる tag（boykush/adr の README の「タグ」）を付ける。書き方は skill `catalog-entity`（[backstage-app](https://github.com/boykush/backstage-app) の plugin `catalog-remote-mcp`）が持つ
 - この repo の `apm.yml` が SHA で固定している repo なら、caller は SHA ではなく `main` で呼ぶ。互いに SHA で固定すると、Renovate が交互に上げ続けて止まらない
 
 caller を足す PR 自身では check が失敗する。App の token の交換は、workflow が default branch にあることを求めるため。
