@@ -1,6 +1,6 @@
 # workflows
 
-`boykush` owner の repo をまたいで呼ぶ reusable workflow と action の置き場。呼び出し側は SHA で固定する。
+`boykush` owner の repo をまたいで呼ぶ reusable workflow と action の置き場。呼び出し側は、tag を添えた SHA で固定する（`@<SHA> # v<version>`）。
 
 public にしてあるのは、個人アカウントの private repo に置いた workflow と action は同じ持ち主の private repo からしか呼べず、public な呼び出し側から使えないため。
 
@@ -31,7 +31,7 @@ permissions: {}
 
 jobs:
   ai-review:
-    uses: boykush/workflows/.github/workflows/ai-review.yml@<SHA>
+    uses: boykush/workflows/.github/workflows/ai-review.yml@<SHA> # v<version>
     permissions:
       contents: read
       pull-requests: read
@@ -51,7 +51,6 @@ jobs:
 - その repo に [Claude GitHub App](https://github.com/apps/claude) を install する
 - [infrastructure-as-code](https://github.com/boykush/infrastructure-as-code) の `terraform/variables.tf` で、`claude_code_repositories` に repo を足す
 - その repo の `catalog-info.yaml` に、repo と同じ名前の Component を置き、依存を書き、当てはまる tag（boykush/adr の README の「タグ」）を付ける。書き方は skill `catalog-entity`（[backstage-app](https://github.com/boykush/backstage-app) の plugin `catalog-remote-mcp`）が持つ
-- この repo の `apm.yml` が SHA で固定している repo なら、caller は SHA ではなく `main` で呼ぶ。互いに SHA で固定すると、Renovate が交互に上げ続けて止まらない
 
 caller を足す PR 自身では check が失敗する。App の token の交換は、workflow が default branch にあることを求めるため。
 
@@ -84,7 +83,7 @@ permissions: {}
 
 jobs:
   agent-plugins:
-    uses: boykush/workflows/.github/workflows/agent-plugins.yml@<SHA>
+    uses: boykush/workflows/.github/workflows/agent-plugins.yml@<SHA> # v<version>
     with:
       path: plugins
     permissions:
@@ -104,7 +103,7 @@ GITHUB_TOKEN で足りない操作をする workflow が App のトークンを�
 ```yaml
       - name: Generate GitHub App token
         id: app-token
-        uses: boykush/workflows/.github/actions/github-app-token@<SHA>
+        uses: boykush/workflows/.github/actions/github-app-token@<SHA> # v<version>
         with:
           app: terraform-ci
           permission-contents: write
@@ -123,4 +122,12 @@ GITHUB_TOKEN で足りない操作をする workflow が App のトークンを�
 
 ## 変えるとき
 
-呼び出し側の SHA は、[renovate-runner](https://github.com/boykush/renovate-runner) の Renovate が main の HEAD まで上げ、automerge する。ここを変えると、次の Renovate の実行で各 repo に届く。
+main に merge しただけでは呼び出し側に届かない。tag は repo 全体で1本の semver で、main の commit ごとには打たず、呼び出し側に届けたい変更が入ったときに人が切る。依存の bump のような届かなくてよい変更は、次の tag まで main に溜まる。tag が増えると、[renovate-runner](https://github.com/boykush/renovate-runner) の Renovate が呼び出し側の SHA とコメントをその tag に上げる。
+
+```sh
+git tag v1.1.0 <main の commit>
+git push origin refs/tags/v1.1.0
+```
+
+- 呼び出し側が input・secret・権限を変えないと壊れる変更は major を上げる。足すだけなら minor、それ以外は patch
+- push した tag は動かさない。呼び出し側は SHA で固定しているので、tag を付け替えてもコメントとずれるだけで届かない
