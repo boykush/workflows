@@ -21,6 +21,6 @@ spec:
   dependsOn:
     - component:adr
     - component:infrastructure-as-code
-    - resource:claude-github-app
-    - resource:pr-approver-app
-    - resource:repo-writer-app
+    - resource:claude
+    - resource:boykush-pr-approver
+    - resource:boykush-repo-writer
