@@ -8,9 +8,7 @@ description: >-
 inputs:
   app:
     description: >-
-      The App's name as the github_apps variable in
-      boykush/infrastructure-as-code writes it, which is its name on GitHub, e.g.
-      boykush-github-management. The KMS key,
+      The App's name in the catalog, e.g. boykush-github-management. The KMS key,
       the role allowed to sign with it and the App's own id all follow from it,
       so a caller names the App and nothing else about it.
     required: true
