@@ -105,12 +105,12 @@ GITHUB_TOKEN で足りない操作をする workflow が App のトークンを�
         id: app-token
         uses: boykush/workflows/.github/actions/github-app-token@<SHA> # v<version>
         with:
-          app: terraform-ci
+          app: boykush-github-management
           permission-contents: write
 ```
 
-- `app` は [infrastructure-as-code](https://github.com/boykush/infrastructure-as-code) の `terraform/variables.tf` の `github_apps` が書く App の名前。KMS の alias（`alias/github-app-<app>`）も署名する role（`github-actions-github-app-<app>`）もこの名前から決まるので、呼び出し側は ARN を持たない。AWS の account と region もここが持つ
-- App の client id / app id もこの名前から引く。台帳は [github-management](https://github.com/boykush/github-management) の catalog（`resource:<app>-app` の annotation）で、action が持つのはその写し。App を足すときは両方に書く——ずれると token の発行が落ちるので、黙って別の App として署名することはない
+- `app` は [infrastructure-as-code](https://github.com/boykush/infrastructure-as-code) の `terraform/variables.tf` の `github_apps` が書く App の名前で、GitHub 上の名前と同じ。KMS の alias（`alias/github-app-<app>`）も署名する role（`github-actions-github-app-<app>`）もこの名前から決まるので、呼び出し側は ARN を持たない。AWS の account と region もここが持つ
+- App の client id / app id もこの名前から引く。台帳は [github-management](https://github.com/boykush/github-management) の catalog（type が `github-app` の Resource の annotation）で、action が持つのはその写し。App を足すときは両方に書く——ずれると token の発行が落ちるので、黙って別の App として署名することはない
 - job に `id-token: write` が要る。署名できる repo は role の trust policy が列挙するので、新しい repo から呼ぶときは infrastructure-as-code の `github_apps` にその repo を足す
 - 権限は渡したものだけがトークンに乗る。1つも渡さないと action が失敗する——App が install 時に持つ権限を丸ごと配らないため。使う scope がここに無ければ action に input を足す
 - `owner` を渡すとトークンが installation 全体に広がる。zizmor の `github-app` は呼び出し側を見ても反応しない（action 越しなので）ので、広げた理由は呼び出し側にコメントで残す。実際にどちらで発行したかは run のログに出る
