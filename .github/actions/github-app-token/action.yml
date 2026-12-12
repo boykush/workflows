@@ -90,10 +90,9 @@ runs:
         app_id=""
         case "${APP}" in
           boykush-github-management) app_id=4105862 ;;
-          # The rest go by an old name and the new one, until callers have moved over.
-          renovate | boykush-renovate-app) client_id=Iv23liaejPgQYkemEFr5 ;;
-          pr-approver | boykush-pr-approver) client_id=Iv23liuQe4mdgQyAnzLM ;;
-          repo-writer | boykush-repo-writer) client_id=Iv23li08SMJuhhwV0lBk ;;
+          boykush-renovate-app) client_id=Iv23liaejPgQYkemEFr5 ;;
+          boykush-pr-approver) client_id=Iv23liuQe4mdgQyAnzLM ;;
+          boykush-repo-writer) client_id=Iv23li08SMJuhhwV0lBk ;;
           *)
             echo "::error::no App is named '${APP}' here — the Apps are listed in boykush/github-management's catalog, and a new one is added to this action with its id"
             exit 1
