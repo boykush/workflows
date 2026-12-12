@@ -9,7 +9,8 @@ inputs:
   app:
     description: >-
       The App's name as the github_apps variable in
-      boykush/infrastructure-as-code writes it, e.g. terraform-ci. The KMS key,
+      boykush/infrastructure-as-code writes it, which is its name on GitHub, e.g.
+      boykush-github-management. The KMS key,
       the role allowed to sign with it and the App's own id all follow from it,
       so a caller names the App and nothing else about it.
     required: true
@@ -75,7 +76,7 @@ runs:
 
   steps:
     # Which App a name answers to is recorded in boykush/github-management's
-    # catalog, as resource:<app>-app; these are the same ids, put where a run can
+    # catalog, on its github-app resources; these are the same ids, put where a run can
     # reach them. An id that drifts from the catalog is refused by GitHub when the
     # token is asked for, rather than signing as the wrong App.
     - name: Name the App
@@ -88,7 +89,8 @@ runs:
         client_id=""
         app_id=""
         case "${APP}" in
-          terraform-ci) app_id=4105862 ;;
+          # One App under its old name and its new one, until callers have moved over.
+          terraform-ci | boykush-github-management) app_id=4105862 ;;
           renovate) client_id=Iv23liaejPgQYkemEFr5 ;;
           pr-approver) client_id=Iv23liuQe4mdgQyAnzLM ;;
           repo-writer) client_id=Iv23li08SMJuhhwV0lBk ;;
