@@ -1,7 +1,8 @@
 # Carries a Dependabot security update to merge without anyone waiting on it: approves
-# it as the pr-approver App and turns on GitHub's auto-merge as the repo-writer App, so
-# GitHub merges it the moment the required checks pass. boykush/github-management turns
-# security updates on and fans the caller out to every owned repo.
+# it as the boykush-pr-approver App and turns on GitHub's auto-merge as the
+# boykush-repo-writer App, so GitHub merges it the moment the required checks pass.
+# boykush/github-management turns security updates on and fans the caller out to
+# every owned repo.
 name: dependabot-merge
 
 on:
@@ -24,7 +25,7 @@ jobs:
     permissions:
       contents: read # look for a dependabot.yml
       pull-requests: read # fetch-metadata reads the pull request's commits
-      id-token: write # sign as the pr-approver and repo-writer Apps
+      id-token: write # sign as the boykush-pr-approver and boykush-repo-writer Apps
     steps:
       - name: Read the update
         id: meta
@@ -74,7 +75,7 @@ jobs:
         id: approver
         uses: $/.github/actions/github-app-token
         with:
-          app: pr-approver
+          app: boykush-pr-approver
           permission-pull-requests: write
 
       # A push dismisses an earlier approval, so what counts is one on this head commit.
@@ -100,13 +101,13 @@ jobs:
           fi
 
       # Not GITHUB_TOKEN: a merge it set up starts no workflow on main. Whether a repo
-      # merges this way is its allow_auto_merge, and where repo-writer is installed.
+      # merges this way is its allow_auto_merge, and where boykush-repo-writer is installed.
       - name: Generate writer App token
         if: steps.decide.outputs.go == 'true' && steps.decide.outputs.auto == 'true'
         id: writer
         uses: $/.github/actions/github-app-token
         with:
-          app: repo-writer
+          app: boykush-repo-writer
           permission-contents: write
           permission-pull-requests: write
 
