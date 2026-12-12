@@ -54,6 +54,10 @@ inputs:
     description: Commit statuses — read or write.
     required: false
     default: ""
+  permission-vulnerability-alerts:
+    description: Dependabot alerts — read or write.
+    required: false
+    default: ""
   permission-workflows:
     description: Files under .github/workflows/ — write.
     required: false
@@ -126,4 +130,5 @@ runs:
         permission-issues: ${{ inputs.permission-issues }}
         permission-pull-requests: ${{ inputs.permission-pull-requests }}
         permission-statuses: ${{ inputs.permission-statuses }}
+        permission-vulnerability-alerts: ${{ inputs.permission-vulnerability-alerts }}
         permission-workflows: ${{ inputs.permission-workflows }}
