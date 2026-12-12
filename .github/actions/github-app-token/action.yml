@@ -89,8 +89,7 @@ runs:
         client_id=""
         app_id=""
         case "${APP}" in
-          # One App under its old name and its new one, until callers have moved over.
-          terraform-ci | boykush-github-management) app_id=4105862 ;;
+          boykush-github-management) app_id=4105862 ;;
           renovate) client_id=Iv23liaejPgQYkemEFr5 ;;
           pr-approver) client_id=Iv23liuQe4mdgQyAnzLM ;;
           repo-writer) client_id=Iv23li08SMJuhhwV0lBk ;;
