@@ -1,0 +1,45 @@
+# Tells boykush/github-management that a Dependabot pull request was merged, so its
+# deadline check closes the issue of the alert that merge fixed without waiting for
+# the next scheduled run. boykush/github-management fans the caller out to every
+# owned repo, as it does dependabot-merge's.
+name: dependabot-merged
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  notify:
+    name: notify
+    # The author by id, which no one can spoof. A closed pull request of anyone else
+    # skips the job, and a job skipped by `if:` bills nothing.
+    if: github.event.pull_request.merged == true && github.event.pull_request.user.id == 49699333
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write # sign as the boykush-repo-writer App
+    steps:
+      # The target is written here, not taken from the caller: the App trusts any
+      # merge this file runs on (boykush/infrastructure-as-code), so it must not be
+      # able to write anywhere else.
+      - name: Generate writer App token
+        id: writer
+        uses: $/.github/actions/github-app-token
+        with:
+          app: boykush-repo-writer
+          repositories: github-management
+          permission-contents: write # what a repository_dispatch asks for
+
+      - name: Tell github-management
+        env:
+          GH_TOKEN: ${{ steps.writer.outputs.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          gh api repos/boykush/github-management/dispatches --method POST \
+            --field event_type=dependabot-merged \
+            --field "client_payload[repository]=$REPO" \
+            --field "client_payload[pull_request]=$PR" >/dev/null
+          echo "+ told github-management about $REPO#$PR"

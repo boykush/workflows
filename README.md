@@ -10,6 +10,7 @@ public にしてあるのは、個人アカウントの private repo に置い�
 | --- | --- | --- |
 | `.github/workflows/ai-review.yml` | reusable workflow | owner の PR をレビューし、Claude GitHub App として承認するか変更を求める |
 | `.github/workflows/dependabot-merge.yml` | reusable workflow | Dependabot の security update を承認し、GitHub の auto-merge を有効にする |
+| `.github/workflows/dependabot-merged.yml` | reusable workflow | Dependabot の PR が merge されたことを github-management に知らせる |
 | `.github/workflows/agent-plugins.yml` | reusable workflow | repo が持つ Agent Plugins を apm で配れる形にし、版ごとに tag を打つ |
 | `.github/actions/claude-code-token/` | composite action | Claude Code の OAuth token を Parameter Store から、呼び出した run の OIDC で読む |
 | `.github/actions/github-app-token/` | composite action | GitHub App のインストールトークンを、private key を AWS KMS に置いたまま、呼び出した run の OIDC で発行する |
@@ -64,6 +65,14 @@ caller を足す PR 自身では check が失敗する。App の token の交換
 - boykush-pr-approver App で承認し、boykush-repo-writer App で auto-merge を有効にする。merge するのは GitHub で、待つのは ruleset の required checks だけ。GITHUB_TOKEN で有効にすると、その merge は main の workflow を起こさない
 - どの repo で自動で merge するかは、その repo の `allow_auto_merge`（github-management）が決める。許していない repo では承認までで止め、人が merge する。許しているのに boykush-repo-writer が install されていなければ、token の発行で失敗する
 - 2つの App は、infrastructure-as-code の `github_apps` で、Dependabot の run がこの file から呼んだときに限って署名を許す。job は PR のコードを checkout も実行もしないので、署名が PR の中身に渡ることは無い
+
+### dependabot-merged
+
+Dependabot の PR が merge されたら、github-management の期限チェックを動かす。そのチェックが、merge で直ったアラートの Issue を次の定期実行を待たずに閉じる。caller は github-management が dependabot-merge と同じく全 owned repo に配る。
+
+- 対象は Dependabot が開いた PR の merge だけ。PR が閉じるたびに起きるが、ほかの PR では job が skipped になる
+- boykush-repo-writer App の token で、github-management に `repository_dispatch`（`dependabot-merged`）を送る。送り先はこの file に書いてあり、caller からは変えられない。App は infrastructure-as-code の `github_apps` で、この file から呼んだ PR の run に限って署名を許すので、ほかの repo へ書けないようにするため
+- 受けた github-management で何をするかは、その repo の `dependabot-sla` が持つ
 
 ### agent-plugins
 
