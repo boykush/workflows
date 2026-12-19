@@ -1,9 +1,9 @@
 name: GitHub App Token
 description: >-
-  Mints an installation token for one of the owner's GitHub Apps, with AWS KMS
-  signing the App's JSON Web Token under the calling job's own GitHub OIDC
-  identity, so no repository holds a copy of the App's private key. The job
-  needs `id-token: write`.
+  Mints an installation token for one of the GitHub Apps this action names,
+  with AWS KMS signing the App's JSON Web Token under the calling job's own
+  GitHub OIDC identity, so no repository holds a copy of the App's private key.
+  The job needs `id-token: write`.
 
 inputs:
   app:
@@ -18,6 +18,8 @@ inputs:
     description: >-
       Widens the token to every repository of the App's installation under this
       owner. Leave it unset for a token that reaches only the calling repository.
+      An App installed only on another account, such as an organization, needs
+      that account here, since unset means the calling repository's owner.
     required: false
     default: ""
   repositories:
@@ -45,6 +47,10 @@ inputs:
     default: ""
   permission-issues:
     description: Issues, comments and labels — read or write.
+    required: false
+    default: ""
+  permission-organization-projects:
+    description: The organization's Projects, their items and fields — read, write or admin.
     required: false
     default: ""
   permission-pull-requests:
@@ -75,10 +81,8 @@ runs:
   using: composite
 
   steps:
-    # Which App a name answers to is recorded in boykush/github-management's
-    # catalog, on its github-app resources; these are the same ids, put where a run can
-    # reach them. An id that drifts from the catalog is refused by GitHub when the
-    # token is asked for, rather than signing as the wrong App.
+    # An id that drifts from the catalog is refused by GitHub when the token is
+    # asked for, rather than signing as the wrong App.
     - name: Name the App
       id: app
       shell: bash
@@ -88,13 +92,16 @@ runs:
         set -euo pipefail
         client_id=""
         app_id=""
+        # boykush/github-management's catalog/github-apps.yaml owns these ids;
+        # this table is a copy for a run to reach — change both together.
         case "${APP}" in
           boykush-github-management) app_id=4105862 ;;
           boykush-renovate-app) client_id=Iv23liaejPgQYkemEFr5 ;;
           boykush-pr-approver) client_id=Iv23liuQe4mdgQyAnzLM ;;
           boykush-repo-writer) client_id=Iv23li08SMJuhhwV0lBk ;;
+          boykush-projects) app_id=6295525 ;;
           *)
-            echo "::error::no App is named '${APP}' here — the Apps are listed in boykush/github-management's catalog, and a new one is added to this action with its id"
+            echo "::error::no App is named '${APP}' here — the Apps and their ids are in boykush/github-management's catalog/github-apps.yaml; add a new one to this action too"
             exit 1
             ;;
         esac
@@ -129,6 +136,7 @@ runs:
         permission-checks: ${{ inputs.permission-checks }}
         permission-contents: ${{ inputs.permission-contents }}
         permission-issues: ${{ inputs.permission-issues }}
+        permission-organization-projects: ${{ inputs.permission-organization-projects }}
         permission-pull-requests: ${{ inputs.permission-pull-requests }}
         permission-statuses: ${{ inputs.permission-statuses }}
         permission-vulnerability-alerts: ${{ inputs.permission-vulnerability-alerts }}
